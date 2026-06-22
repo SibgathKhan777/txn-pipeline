@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alemeno TXN Pipeline</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.14.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0d0d;--surface:#1a1a1a;--surface2:#222;
+  --border:#2a2a2a;--border2:#333;--text:#e5e5e5;--muted:#777;
+  --blue:#378ADD;--blue-bg:#0c1e33;
+  --green:#1D9E75;--green-bg:#0a1f16;
+  --red:#E24B4A;--red-bg:#2a0f0f;
+  --amber:#BA7517;--amber-bg:#261a05;
+  --purple:#7F77DD;--purple-bg:#161430;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:14px;min-height:100vh}
+.app{max-width:920px;margin:0 auto;padding:24px 20px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:36px;height:36px;border-radius:8px;background:#0c1e33;display:flex;align-items:center;justify-content:center;color:var(--blue);font-size:18px}
+.logo-title{font-size:16px;font-weight:600}
+.logo-sub{font-size:11px;color:var(--muted)}
+.status-pill{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:24px}
+.tab{padding:8px 16px;cursor:pointer;font-size:13px;color:var(--muted);border-bottom:2px solid transparent;transition:all 0.15s;display:flex;align-items:center;gap:6px}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--text);border-bottom-color:var(--blue);font-weight:500}
+.page{display:none}.page.active{display:block}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin-bottom:12px}
+.upload-zone{border:1.5px dashed var(--border2);border-radius:12px;padding:52px 24px;text-align:center;cursor:pointer;transition:all 0.2s;margin-bottom:12px}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--blue);background:#0a1929}
+.upload-icon{font-size:42px;color:var(--muted);display:block;margin-bottom:14px}
+.upload-title{font-size:15px;font-weight:500;margin-bottom:4px}
+.upload-sub{font-size:12px;color:var(--muted)}
+.hint{font-size:12px;color:var(--muted);padding:4px 0;display:flex;align-items:center;gap:6px}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 8px;border-radius:20px;font-weight:500;white-space:nowrap}
+.b-green{background:var(--green-bg);color:var(--green)}
+.b-blue{background:var(--blue-bg);color:var(--blue)}
+.b-red{background:var(--red-bg);color:var(--red)}
+.b-amber{background:var(--amber-bg);color:var(--amber)}
+.b-purple{background:var(--purple-bg);color:var(--purple)}
+.progress-wrap{background:var(--surface2);border-radius:20px;height:5px;overflow:hidden;margin:10px 0}
+.progress-fill{height:100%;border-radius:20px;background:var(--green);transition:width 0.4s ease}
+.step-row{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.step-row:last-child{border-bottom:none}
+.step-icon{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;margin-top:1px}
+.s-done{background:var(--green-bg);color:var(--green)}
+.s-active{background:var(--blue-bg);color:var(--blue)}
+.s-wait{background:var(--surface2);color:var(--muted)}
+.step-label{font-size:13px;font-weight:500}
+.step-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.sec-label{font-size:11px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px}
+.metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.metric{background:var(--surface2);border-radius:8px;padding:12px}
+.metric-label{font-size:11px;color:var(--muted);margin-bottom:4px}
+.metric-value{font-size:22px;font-weight:600}
+.bar-wrap{display:flex;align-items:center;gap:8px;margin:5px 0}
+.bar-bg{flex:1;background:var(--surface2);border-radius:20px;height:7px;overflow:hidden}
+.bar-fill{height:100%;border-radius:20px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;padding:8px 10px;font-weight:500;color:var(--muted);border-bottom:1px solid var(--border);font-size:11px;text-transform:uppercase;letter-spacing:0.04em}
+td{padding:8px 10px;border-bottom:1px solid var(--border);color:var(--text)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--surface2)}
+.mono{font-family:monospace;font-size:11px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;border:1px solid var(--border2);background:var(--surface);color:var(--text);font-size:12px;cursor:pointer;transition:all 0.15s}
+.btn:hover{background:var(--surface2)}
+.btn-primary{background:var(--blue-bg);border-color:var(--blue);color:var(--blue)}
+.btn-primary:hover{background:#102840}
+.alert{padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.alert-red{background:var(--red-bg);border:1px solid #4a1a1a;color:#f09595}
+.alert-green{background:var(--green-bg);border:1px solid #0a3020;color:#5DCAA5}
+.empty{text-align:center;padding:48px 20px;color:var(--muted);font-size:13px}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--border2);border-top-color:var(--blue);border-radius:50%;animation:spin 0.6s linear infinite;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+input,select{background:var(--surface);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:8px 12px;font-size:13px;outline:none}
+input:focus,select:focus{border-color:var(--blue)}
+.narrative-box{background:#0d0d22;border:1px solid #1e1e4a;border-radius:8px;padding:14px 16px;margin-bottom:12px}
+.narrative-text{font-size:13px;line-height:1.8;color:#aab4e0}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="logo">
+      <div class="logo-icon"><i class="ti ti-arrows-exchange"></i></div>
+      <div>
+        <div class="logo-title">Alemeno TXN Pipeline</div>
+        <div class="logo-sub">AI-Powered Transaction Processing</div>
+      </div>
+    </div>
+    <div class="status-pill">
+      <span class="dot" id="api-dot" style="background:var(--muted)"></span>
+      <span id="api-status">Checking API...</span>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('upload')"><i class="ti ti-upload"></i>Upload</div>
+    <div class="tab" onclick="switchTab('jobs')"><i class="ti ti-list"></i>Jobs</div>
+    <div class="tab" onclick="switchTab('results')"><i class="ti ti-chart-bar"></i>Results</div>
+    <div class="tab" onclick="switchTab('anomalies')"><i class="ti ti-alert-triangle"></i>Anomalies</div>
+  </div>
+
+  <!-- UPLOAD -->
+  <div class="page active" id="page-upload">
+    <div class="upload-zone" id="drop-zone"
+      onclick="document.getElementById('file-input').click()"
+      ondragover="handleDragOver(event)"
+      ondragleave="handleDragLeave(event)"
+      ondrop="handleDrop(event)">
+      <i class="ti ti-file-type-csv upload-icon"></i>
+      <div class="upload-title">Drop transactions.csv here</div>
+      <div class="upload-sub">or click to browse &middot; .csv files only</div>
+    </div>
+    <input type="file" id="file-input" accept=".csv" style="display:none" onchange="uploadFile(this.files[0])">
+    <div id="upload-error" style="display:none"></div>
+
+    <div class="card" id="job-progress" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div style="font-weight:500;font-size:13px" id="job-filename">file.csv</div>
+        <span class="badge b-blue" id="job-status-badge">pending</span>
+      </div>
+      <div class="progress-wrap"><div class="progress-fill" id="progress-bar" style="width:5%"></div></div>
+      <div style="font-size:11px;color:var(--muted);margin-top:6px" id="progress-label">Starting...</div>
+      <div style="margin-top:14px">
+        <div class="step-row"><div class="step-icon s-wait" id="s1"><i class="ti ti-upload"></i></div><div><div class="step-label">CSV uploaded & queued</div><div class="step-sub" id="s1-sub">Waiting</div></div></div>
+        <div class="step-row"><div class="step-icon s-wait" id="s2"><i class="ti ti-sparkles"></i></div><div><div class="step-label">Data cleaning</div><div class="step-sub" id="s2-sub">Waiting</div></div></div>
+        <div class="step-row"><div class="step-icon s-wait" id="s3"><i class="ti ti-alert-triangle"></i></div><div><div class="step-label">Anomaly detection</div><div class="step-sub" id="s3-sub">Waiting</div></div></div>
+        <div class="step-row"><div class="step-icon s-wait" id="s4"><i class="ti ti-robot"></i></div><div><div class="step-label">LLM classification</div><div class="step-sub" id="s4-sub">Waiting</div></div></div>
+        <div class="step-row"><div class="step-icon s-wait" id="s5"><i class="ti ti-file-text"></i></div><div><div class="step-label">Narrative summary</div><div class="step-sub" id="s5-sub">Waiting</div></div></div>
+      </div>
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+        <div style="font-size:11px;color:var(--muted)">Job ID</div>
+        <div class="mono" id="current-job-id" style="margin-top:3px">—</div>
+      </div>
+    </div>
+    <div class="hint"><i class="ti ti-info-circle"></i>POST /jobs/upload &middot; returns job_id immediately &middot; worker processes async</div>
+  </div>
+
+  <!-- JOBS -->
+  <div class="page" id="page-jobs">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div class="hint" style="margin:0">GET /jobs</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <select id="status-filter" onchange="loadJobs()" style="font-size:12px;padding:5px 8px">
+          <option value="">All status</option>
+          <option value="completed">completed</option>
+          <option value="processing">processing</option>
+          <option value="pending">pending</option>
+          <option value="failed">failed</option>
+        </select>
+        <button class="btn" onclick="loadJobs()"><i class="ti ti-refresh"></i>Refresh</button>
+      </div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div id="jobs-table-wrap">
+        <div class="empty"><span class="spinner"></span><div style="margin-top:10px">Loading jobs...</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="page" id="page-results">
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <input id="results-job-id" type="text" placeholder="Paste job_id here..." style="flex:1;font-family:monospace">
+      <button class="btn btn-primary" onclick="loadResults()"><i class="ti ti-search"></i>Fetch Results</button>
+    </div>
+    <div id="results-content">
+      <div class="empty"><i class="ti ti-chart-bar" style="font-size:36px;display:block;margin-bottom:10px"></i>Enter a completed job_id above</div>
+    </div>
+  </div>
+
+  <!-- ANOMALIES -->
+  <div class="page" id="page-anomalies">
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <input id="anomaly-job-id" type="text" placeholder="Paste job_id here..." style="flex:1;font-family:monospace">
+      <button class="btn btn-primary" onclick="loadAnomalies()"><i class="ti ti-search"></i>Fetch Anomalies</button>
+    </div>
+    <div id="anomalies-content">
+      <div class="empty"><i class="ti ti-alert-triangle" style="font-size:36px;display:block;margin-bottom:10px"></i>Enter a completed job_id above</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = '';
+
+async function checkHealth() {
+  try {
+    const r = await fetch(API + '/');
+    document.getElementById('api-dot').style.background = r.ok ? 'var(--green)' : 'var(--red)';
+    document.getElementById('api-status').textContent = r.ok ? 'API running · worker active' : 'API error';
+  } catch {
+    document.getElementById('api-dot').style.background = 'var(--red)';
+    document.getElementById('api-status').textContent = 'API offline';
+  }
+}
+
+function switchTab(name) {
+  ['upload','jobs','results','anomalies'].forEach((n,i) => {
+    document.querySelectorAll('.tab')[i].classList.toggle('active', n === name);
+    document.getElementById('page-' + n).classList.toggle('active', n === name);
+  });
+  if (name === 'jobs') loadJobs();
+}
+
+function handleDragOver(e) { e.preventDefault(); document.getElementById('drop-zone').classList.add('drag'); }
+function handleDragLeave() { document.getElementById('drop-zone').classList.remove('drag'); }
+function handleDrop(e) {
+  e.preventDefault(); document.getElementById('drop-zone').classList.remove('drag');
+  const f = e.dataTransfer.files[0];
+  if (f && f.name.endsWith('.csv')) uploadFile(f);
+  else showErr('Only .csv files accepted');
+}
+
+function showErr(msg) {
+  const el = document.getElementById('upload-error');
+  el.style.display = 'flex'; el.className = 'alert alert-red';
+  el.innerHTML = '<i class="ti ti-alert-circle"></i>' + msg;
+}
+
+function setStep(id, state, sub) {
+  const el = document.getElementById(id);
+  el.className = 'step-icon s-' + state;
+  el.innerHTML = state === 'done' ? '<i class="ti ti-check"></i>' : state === 'active' ? '<span class="spinner"></span>' : el.innerHTML;
+  if (sub) document.getElementById(id + '-sub').textContent = sub;
+}
+
+let pollInterval = null;
+
+async function uploadFile(file) {
+  if (!file || !file.name.endsWith('.csv')) return showErr('Only .csv files accepted');
+  document.getElementById('upload-error').style.display = 'none';
+  document.getElementById('job-progress').style.display = 'block';
+  document.getElementById('job-filename').textContent = file.name;
+  document.getElementById('progress-bar').style.width = '10%';
+  document.getElementById('progress-label').textContent = 'Uploading...';
+  setStep('s1','active','Sending to FastAPI...');
+
+  const fd = new FormData();
+  fd.append('file', file);
+  try {
+    const r = await fetch(API + '/jobs/upload', { method: 'POST', body: fd });
+    const data = await r.json();
+    if (!r.ok) { showErr(data.detail || 'Upload failed'); return; }
+    const jobId = data.job_id;
+    document.getElementById('current-job-id').textContent = jobId;
+    document.getElementById('results-job-id').value = jobId;
+    document.getElementById('anomaly-job-id').value = jobId;
+    setStep('s1','done','Queued · job_id: ' + jobId.slice(0,8) + '...');
+    setStep('s2','active','Celery worker processing...');
+    document.getElementById('progress-bar').style.width = '25%';
+    document.getElementById('progress-label').textContent = 'Worker is processing in background...';
+    document.getElementById('job-status-badge').textContent = 'processing';
+    document.getElementById('job-status-badge').className = 'badge b-blue';
+    if (pollInterval) clearInterval(pollInterval);
+    pollInterval = setInterval(() => pollStatus(jobId), 2500);
+  } catch(e) { showErr('Network error: ' + e.message); }
+}
+
+async function pollStatus(jobId) {
+  try {
+    const r = await fetch(API + '/jobs/' + jobId + '/status');
+    const data = await r.json();
+    if (data.status === 'completed') {
+      clearInterval(pollInterval);
+      document.getElementById('progress-bar').style.width = '100%';
+      document.getElementById('progress-label').textContent = 'Done! Click Results tab to view.';
+      document.getElementById('job-status-badge').textContent = 'completed';
+      document.getElementById('job-status-badge').className = 'badge b-green';
+      setStep('s2','done','Dates normalized · dupes removed · amounts cleaned');
+      setStep('s3','done','Anomalies flagged (statistical + currency mismatch)');
+      setStep('s4','done','LLM categories assigned in batches');
+      setStep('s5','done','Narrative generated · risk level assessed');
+    } else if (data.status === 'failed') {
+      clearInterval(pollInterval);
+      document.getElementById('progress-label').textContent = 'Failed: ' + (data.error_message || 'Unknown error');
+      document.getElementById('job-status-badge').textContent = 'failed';
+      document.getElementById('job-status-badge').className = 'badge b-red';
+    } else if (data.status === 'processing') {
+      document.getElementById('progress-bar').style.width = '60%';
+    }
+  } catch {}
+}
+
+async function loadJobs() {
+  const status = document.getElementById('status-filter').value;
+  const url = API + '/jobs' + (status ? '?status=' + status : '');
+  const wrap = document.getElementById('jobs-table-wrap');
+  wrap.innerHTML = '<div class="empty"><span class="spinner"></span><div style="margin-top:10px">Loading...</div></div>';
+  try {
+    const r = await fetch(url);
+    const jobs = await r.json();
+    if (!jobs.length) { wrap.innerHTML = '<div class="empty">No jobs found</div>'; return; }
+    wrap.innerHTML = `<table>
+      <thead><tr><th>Job ID</th><th>File</th><th>Status</th><th>Rows</th><th>Created</th><th></th></tr></thead>
+      <tbody>${jobs.map(j=>`<tr>
+        <td class="mono">${(j.job_id||'').slice(0,8)}...</td>
+        <td>${j.filename||'—'}</td>
+        <td>${sBadge(j.status)}</td>
+        <td>${j.row_count_raw??'—'}</td>
+        <td style="color:var(--muted)">${ago(j.created_at)}</td>
+        <td><button class="btn" style="padding:3px 8px;font-size:11px" onclick="viewJob('${j.job_id}')">View</button></td>
+      </tr>`).join('')}</tbody></table>`;
+  } catch(e) {
+    wrap.innerHTML = `<div class="alert alert-red" style="margin:12px"><i class="ti ti-alert-circle"></i>Failed to load: ${e.message}</div>`;
+  }
+}
+
+function viewJob(id) {
+  document.getElementById('results-job-id').value = id;
+  document.getElementById('anomaly-job-id').value = id;
+  switchTab('results'); loadResults();
+}
+
+async function loadResults() {
+  const id = document.getElementById('results-job-id').value.trim();
+  if (!id) return;
+  const wrap = document.getElementById('results-content');
+  wrap.innerHTML = '<div class="empty"><span class="spinner"></span><div style="margin-top:10px">Fetching results...</div></div>';
+  try {
+    const r = await fetch(API + '/jobs/' + id + '/results');
+    if (!r.ok) { const d=await r.json(); wrap.innerHTML=`<div class="alert alert-red"><i class="ti ti-alert-circle"></i>${d.detail||'Error'}</div>`; return; }
+    const data = await r.json();
+    const txns = data.transactions || [];
+    const summary = data.summary || {};
+    const breakdown = data.category_breakdown || {};
+    const cats = Object.entries(breakdown).sort((a,b)=>b[1]-a[1]);
+    const maxV = cats.length ? cats[0][1] : 1;
+    const clrs = ['#1D9E75','#378ADD','#7F77DD','#D85A30','#BA7517','#888780','#D4537E'];
+    const riskColor = summary.risk_level==='high' ? 'var(--red)' : summary.risk_level==='medium' ? 'var(--amber)' : 'var(--green)';
+    wrap.innerHTML = `
+      <div class="metric-grid">
+        <div class="metric"><div class="metric-label">Cleaned rows</div><div class="metric-value">${txns.length}</div></div>
+        <div class="metric"><div class="metric-label">Spend (INR)</div><div class="metric-value" style="font-size:16px">₹${fmtINR(summary.total_spend_inr)}</div></div>
+        <div class="metric"><div class="metric-label">Anomalies</div><div class="metric-value" style="color:var(--red)">${summary.anomaly_count||0}</div></div>
+        <div class="metric"><div class="metric-label">Risk level</div><div class="metric-value" style="color:${riskColor}">${summary.risk_level||'—'}</div></div>
+      </div>
+      ${summary.narrative?`<div class="narrative-box"><div class="sec-label" style="color:#6677aa"><i class="ti ti-robot" style="margin-right:4px"></i>LLM narrative</div><div class="narrative-text">${summary.narrative}</div></div>`:''}
+      ${cats.length?`<div class="card"><div class="sec-label">Spend by category</div>${cats.slice(0,7).map(([cat,amt],i)=>`<div class="bar-wrap"><span style="font-size:12px;width:120px;color:var(--muted);flex-shrink:0">${cat}</span><div class="bar-bg"><div class="bar-fill" style="width:${Math.round(amt/maxV*100)}%;background:${clrs[i%clrs.length]}"></div></div><span style="font-size:12px;color:var(--muted);width:80px;text-align:right;flex-shrink:0">₹${fmtINR(amt)}</span></div>`).join('')}</div>`:''}
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="padding:10px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+          <div style="font-size:13px;font-weight:500">Cleaned transactions</div>
+          <span class="badge b-green">${txns.length} rows</span>
+        </div>
+        <div style="overflow-x:auto">
+          <table><thead><tr><th>TXN ID</th><th>Date</th><th>Merchant</th><th>Amount</th><th>Curr</th><th>Category</th><th>Status</th><th>Anomaly</th></tr></thead>
+          <tbody>${txns.slice(0,50).map(t=>`<tr>
+            <td class="mono">${t.txn_id||'auto'}</td>
+            <td>${t.date||'—'}</td>
+            <td>${t.merchant||'—'}</td>
+            <td>${t.amount!=null?Number(t.amount).toLocaleString('en-IN'):'—'}</td>
+            <td>${t.currency||'—'}</td>
+            <td>${t.llm_category||t.category||'—'}</td>
+            <td>${sBadge((t.status||'').toLowerCase())}</td>
+            <td>${t.is_anomaly?'<span class="badge b-red"><i class="ti ti-alert-triangle"></i>Yes</span>':'—'}</td>
+          </tr>`).join('')}</tbody></table>
+        </div>
+        ${txns.length>50?`<div style="padding:8px 14px;border-top:1px solid var(--border);font-size:11px;color:var(--muted)">Showing 50 of ${txns.length} rows</div>`:''}
+      </div>`;
+  } catch(e) { wrap.innerHTML=`<div class="alert alert-red"><i class="ti ti-alert-circle"></i>${e.message}</div>`; }
+}
+
+async function loadAnomalies() {
+  const id = document.getElementById('anomaly-job-id').value.trim();
+  if (!id) return;
+  const wrap = document.getElementById('anomalies-content');
+  wrap.innerHTML = '<div class="empty"><span class="spinner"></span><div style="margin-top:10px">Fetching...</div></div>';
+  try {
+    const r = await fetch(API + '/jobs/' + id + '/results');
+    if (!r.ok) { const d=await r.json(); wrap.innerHTML=`<div class="alert alert-red"><i class="ti ti-alert-circle"></i>${d.detail||'Error'}</div>`; return; }
+    const data = await r.json();
+    const anomalies = data.anomalies || [];
+    if (!anomalies.length) { wrap.innerHTML='<div class="empty"><i class="ti ti-check" style="font-size:36px;display:block;margin-bottom:10px;color:var(--green)"></i>No anomalies found in this job</div>'; return; }
+    const outliers = anomalies.filter(a=>a.anomaly_reason&&a.anomaly_reason.includes('median')).length;
+    const mismatch = anomalies.filter(a=>a.anomaly_reason&&a.anomaly_reason.includes('USD')).length;
+    wrap.innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px">
+        <div class="metric"><div class="metric-label">Total flagged</div><div class="metric-value" style="color:var(--red)">${anomalies.length}</div></div>
+        <div class="metric"><div class="metric-label">Statistical outliers</div><div class="metric-value" style="color:var(--red)">${outliers}</div></div>
+        <div class="metric"><div class="metric-label">Currency mismatch</div><div class="metric-value" style="color:var(--amber)">${mismatch}</div></div>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden"><div style="overflow-x:auto">
+        <table><thead><tr><th>TXN ID</th><th>Merchant</th><th>Amount</th><th>Currency</th><th>Anomaly reason</th></tr></thead>
+        <tbody>${anomalies.map(a=>`<tr>
+          <td class="mono">${a.txn_id||'—'}</td>
+          <td>${a.merchant||'—'}</td>
+          <td style="color:var(--red);font-weight:500">${a.amount!=null?Number(a.amount).toLocaleString('en-IN'):'—'}</td>
+          <td>${a.currency||'—'}</td>
+          <td style="font-size:11px;color:var(--muted)">${a.anomaly_reason||'—'}</td>
+        </tr>`).join('')}</tbody></table>
+      </div></div>`;
+  } catch(e) { wrap.innerHTML=`<div class="alert alert-red"><i class="ti ti-alert-circle"></i>${e.message}</div>`; }
+}
+
+function sBadge(s) {
+  const m = {completed:'b-green',success:'b-green',processing:'b-blue',pending:'b-blue',failed:'b-red'};
+  return `<span class="badge ${m[s]||'b-amber'}">${s||'—'}</span>`;
+}
+function fmtINR(v) {
+  if (!v) return '0';
+  return Number(v).toLocaleString('en-IN',{maximumFractionDigits:0});
+}
+function ago(iso) {
+  if (!iso) return '—';
+  const d = (Date.now()-new Date(iso))/1000;
+  if (d<60) return Math.round(d)+'s ago';
+  if (d<3600) return Math.round(d/60)+'m ago';
+  return Math.round(d/3600)+'h ago';
+}
+
+checkHealth();
+setInterval(checkHealth, 30000);
+</script>
+</body>
+</html>

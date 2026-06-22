@@ -1,0 +1,26 @@
+txn_id,date,merchant,amount,currency,status,category,account_id,notes
+TXN001,2024/01/05,Swiggy,450,INR,SUCCESS,Food,ACC001,Lunch order
+TXN002,2024/01/06,Zomato,320,INR,SUCCESS,Food,ACC001,Dinner order
+TXN003,2024/01/07,Amazon,2500,INR,SUCCESS,Shopping,ACC002,Electronics
+TXN004,2024/01/08,Flipkart,1800,INR,SUCCESS,Shopping,ACC002,Clothing
+TXN005,2024/01/09,Ola,250,INR,SUCCESS,Transport,ACC001,Cab ride
+TXN006,10-01-2024,IRCTC,1200,INR,SUCCESS,Travel,ACC003,Train ticket
+TXN007,11-01-2024,Netflix,649,INR,SUCCESS,Entertainment,ACC002,Monthly subscription
+TXN008,12-01-2024,Spotify,119,INR,SUCCESS,Entertainment,ACC001,Monthly subscription
+TXN009,2024/01/13,BookMyShow,600,INR,SUCCESS,Entertainment,ACC003,Movie tickets
+TXN010,2024/01/14,BigBasket,3200,INR,SUCCESS,Shopping,ACC002,Groceries
+TXN011,2024/01/15,Swiggy,380,INR,success,Food,ACC001,Breakfast
+TXN012,2024/01/16,Amazon,$1200,INR,SUCCESS,,ACC002,Home appliance
+TXN013,2024/01/17,Zomato,510,inr,SUCCESS,Food,ACC003,SUSPICIOUS
+TXN014,2024/01/18,Flipkart,$1200,INR,SUCCESS,Shopping,ACC002,Gadget purchase
+TXN015,13-01-2024,Ola,290,INR,success,Transport,ACC001,Airport drop
+TXN016,2024/01/20,IRCTC,2200,INR,SUCCESS,Travel,ACC003,Flight booking
+TXN017,2024/01/21,Netflix,649,inr,SUCCESS,,ACC002,Subscription renewal
+TXN018,2024/01/22,Swiggy,99999,INR,SUCCESS,Food,ACC001,SUSPICIOUS
+TXN019,2024/01/23,Swiggy,420,USD,SUCCESS,Food,ACC001,USD for domestic merchant
+TXN020,2024/01/24,BookMyShow,800,INR,SUCCESS,Entertainment,ACC003,Concert tickets
+TXN021,2024/01/25,BigBasket,2800,INR,SUCCESS,Shopping,ACC002,Weekly groceries
+,2024/01/26,Amazon,1500,INR,SUCCESS,Shopping,ACC002,Books
+,2024/01/27,Zomato,480,INR,SUCCESS,Food,ACC001,Lunch
+TXN024,2024/01/28,Spotify,119,INR,SUCCESS,Entertainment,ACC001,Subscription
+TXN009,2024/01/13,BookMyShow,600,INR,SUCCESS,Entertainment,ACC003,Movie tickets
